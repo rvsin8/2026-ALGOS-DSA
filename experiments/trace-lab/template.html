@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between the Brackets | Binary Search Trace Lab</title>
+<style>
+:root{color-scheme:light;--base:#fffdf5;--ink:#19284a;--line:#8291af;--high:#1651cb;--mark:#fff49c}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:66rem;margin:auto;padding:1.1rem clamp(1rem,4vw,3rem) 3rem}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(2.45rem,7vw,5.5rem);line-height:1;letter-spacing:-.09em;margin:.3em 0}
+h2{font-size:clamp(1.52rem,4vw,2.45rem);line-height:1;letter-spacing:-.055em}
+a{color:var(--high);text-underline-offset:.2rem}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--high);outline-offset:3px}
+.kicker,.cursor,figcaption{font:700 .8rem/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.kicker{border-top:.35rem solid var(--ink);padding-top:.5rem;margin-top:.5rem}
+.subtitle{max-width:40rem}
+.examples{display:flex;gap:.3rem;flex-wrap:wrap;margin:1.3rem 0;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.65rem}
+.examples a,.stepper a,.stepper span{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .65rem;font-weight:700}
+.examples a[aria-current]{background:var(--ink);color:#fff;text-decoration:none}
+#trace{border:1px solid var(--line);padding:clamp(.9rem,3vw,1.6rem);box-shadow:.3rem .3rem 0 #dce4fd}
+#trace header,.stepper{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem}
+#trace header{margin-bottom:.45rem}.cursor{color:var(--high)}
+.tape{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.3rem}
+.tape li{display:grid;text-align:center;align-content:center;min-height:5.8rem;border:1px solid var(--line);padding:.3rem .08rem}
+.tape span{font:700 .72rem/1.35 ui-monospace,monospace}
+.tape b{font-size:1.35rem}.tape small{font-size:.7rem}
+.tape .mid{border:2px solid var(--ink);background:var(--mark)}.tape .live{background:#eff3ff;border-color:var(--high)}
+.tape .out{color:#544e61;background:#f2f0eb}
+.empty{border:1px dashed var(--line);padding:1rem;margin:1rem 0}
+figure{border-left:.28rem solid var(--high);background:#e9efff;padding:.8rem .9rem}
+figure p{font-size:1.15rem;font-weight:800;margin:.25rem 0}
+.ref{font:700 .83rem/1 ui-monospace,monospace;padding:.2rem;background:#fff}
+.stepper{margin-top:.65rem}.stepper span{color:#534d61}
+details{margin-top:1.1rem;padding-top:.3rem}summary{display:list-item;min-height:44px;padding:.55rem 0;cursor:pointer;font-weight:800}
+@media(max-width:620px){.tape{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<a href="#trace">Skip to current step</a>
+<p class="kicker">DSA notes · a worked binary-search trace</p>
+<h1>Between the brackets.</h1>
+<p class="subtitle">Don’t just find the answer. Watch exactly which indices are still possible after each comparison.</p>
+<!-- TRACE -->
+</main></body></html>

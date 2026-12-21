@@ -15,3 +15,6 @@ I enjoy working through problems, understanding *why* solutions work and tighten
 
 This repo is meant to show **consistent practice, problem-solving discipline, and growth** over time.
 
+### Visual study companion
+
+[Between the Brackets](experiments/trace-lab/README.md) steps through the Java binary search with five teaching inputs. It shows the current bounds, the midpoint, and why the next comparison can ignore part of the array.
