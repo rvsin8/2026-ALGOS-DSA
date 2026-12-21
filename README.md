@@ -1,3 +1,5 @@
+> **Current review:** [Between the Brackets](https://github.com/rvsin8/2026-ALGOS-DSA/tree/ux/trace-lab-dec21) — original binary-search trace frontend, checked against 5,632 small traces. Review commit `11f7c1d3`. This is a separate branch; the default source and any hosted release are not replaced.
+
 This repository is my **Algorithms & Data Structures Prep for 2026** and a place where I consistently practice problem solving because I genuinely enjoy it.
 
 I use this repo to:
