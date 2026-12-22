@@ -54,7 +54,13 @@ std::string source_line(const Frame& f){
     throw std::logic_error("unreachable trace event");
 }
 
-std::string render(const Case& current, const std::vector<Case>& examples, const std::vector<Frame>& frames, size_t step){
+const std::vector<std::pair<std::string,std::string>> guesses{
+    {"left","Search left"},{"right","Search right"},{"match","Return this index"}
+};
+std::string answer_name(const Case& c, size_t i, const std::string& key) {
+    return c.key+"-"+std::to_string(i+1)+"-"+key+".html";
+}
+std::string render(const Case& current, const std::vector<Case>& examples, const std::vector<Frame>& frames, size_t step, const std::string& guess){
     std::string h="<nav class=\"examples\" aria-label=\"Example inputs\">";
     for(const Case& e:examples){
         h+="<a href=\""+name(e,0)+"\"";
@@ -62,6 +68,7 @@ std::string render(const Case& current, const std::vector<Case>& examples, const
         h+=">"+e.title+"</a>";
     }
     const Frame& f=frames.at(step);
+    const bool prompt=f.event!=Frame::Empty && guess.empty();
     h+="</nav><section id=\"trace\" tabindex=\"-1\" aria-labelledby=\"step-title\"><header><h2 id=\"step-title\">Look for "+std::to_string(current.target)+"</h2>";
     h+="<p class=\"cursor\">Step "+std::to_string(step+1)+" / "+std::to_string(frames.size())+"</p></header>";
     h+="<p>Inclusive bounds: <strong>left = "+std::to_string(f.left)+", right = "+std::to_string(f.right)+"</strong>.</p>";
@@ -74,12 +81,25 @@ std::string render(const Case& current, const std::vector<Case>& examples, const
             const bool live=k>=f.left && k<=f.right;
             const bool probe=k==f.mid;
             h+="<li class=\""+std::string(probe?"mid":live?"live":"out")+"\"><span>["+std::to_string(i)+"]</span><b>"+std::to_string(current.data[i])+"</b>";
-            h+="<small>"+std::string(probe?(f.event==Frame::Match?"Found":"Midpoint"):live?"Candidate":"Outside")+"</small></li>";
+            h+="<small>"+std::string(probe?(!prompt && f.event==Frame::Match?"Found":"Midpoint"):live?"Candidate":"Outside")+"</small></li>";
         }
         h+="</ol>";
     }
+    if(prompt) {
+        h+="<section class=\"predict\" aria-labelledby=\"predict-title\"><h3 id=\"predict-title\">Your call</h3>";
+        h+="<p>Compare the midpoint value with the target. Which move should the search make?</p><ul>";
+        for(const auto& [key,label]:guesses) h+="<li><a href=\""+answer_name(current,step,key)+"\">"+label+"</a></li>";
+        return h+="</ul><p><a href=\""+answer_name(current,step,"reveal")+"\">Reveal without guessing</a></p></section></section>";
+    }
+    if(!guess.empty() && guess!="reveal") {
+        const auto pick=std::find_if(guesses.begin(),guesses.end(),[&guess](const auto& item){return item.first==guess;});
+        const std::string correct=f.event==Frame::TooLarge?"left":f.event==Frame::TooSmall?"right":"match";
+        h+="<p class=\"feedback\" id=\"prediction-feedback\"><strong>"+std::string(guess==correct?"Correct.":"Not this time.")+"</strong> You chose: "+pick->second+".</p>";
+    }
     h+="<figure><figcaption>What happens next</figcaption><p id=\"decision\">"+decision(current,f)+"</p>";
     h+="<a href=\"https://github.com/rvsin8/2026-ALGOS-DSA/blob/a901f20e497a6edb831711a10307c985074ae32c/JAVA/BINARY%20SEARCH/binary_search.java#"+source_line(f)+"\">Inspect Java "+source_line(f)+"</a></figure>";
+    if(current.key=="repeat" && f.event==Frame::Match) h+="<p>Index 1 also holds 4. This search returns a matching index, not necessarily the first.</p>";
+    if(!guess.empty()) h+="<p><a href=\""+name(current,step)+"\">Try this decision again</a></p>";
     h+="<nav class=\"stepper\" aria-label=\"Trace steps\">";
     if(step)h+="<a href=\""+name(current,step-1)+"\">← Previous step</a>";
     else h+="<span>First step</span>";
@@ -111,10 +131,28 @@ void self_test() {
         assert(present ? (steps.back().event==Frame::Match&&steps.back().mid==position) : steps.back().event==Frame::Empty);
         ++checked;
     }
+    int repeated=0;
+    for(unsigned code=0;code<729;++code) for(int target=-1;target<=3;++target) {
+        Case c{"","",{},target};
+        unsigned n=code;
+        for(int i=0;i<6;++i,n/=3)c.data.push_back(n%3);
+        std::sort(c.data.begin(),c.data.end());
+        const auto steps=trace(c);
+        const bool present=std::find(c.data.begin(),c.data.end(),target)!=c.data.end();
+        if(present) {
+            assert(steps.back().event==Frame::Match && c.data.at(steps.back().mid)==target);
+            for(const auto& step:steps) {
+                assert(step.left<=step.right);
+                assert(std::find(c.data.begin()+step.left,c.data.begin()+step.right+1,target)!=c.data.begin()+step.right+1);
+            }
+        } else assert(steps.back().event==Frame::Empty);
+        ++repeated;
+    }
+    assert(trace({"","",{1,4,4,4,9},4}).back().mid==2);
     bool rejected=false;
     try {trace({"","",{2,1},1});}catch(const std::invalid_argument&){rejected=true;}
     assert(rejected);
-    std::cout<<checked<<" search traces match linear search; shrinking windows and unsorted rejection verified.\n";
+    std::cout<<checked<<" distinct and "<<repeated<<" repeated-value search traces match linear search; shrinking windows and unsorted rejection verified.\n";
 }
 
 int main(int argc,char** argv){
@@ -127,7 +165,8 @@ int main(int argc,char** argv){
             {"gap","Miss between values",shared,12},
             {"edge","Find the first value",shared,-6},
             {"one","One value, no match",{4},1},
-            {"empty","Empty input",{},4}
+            {"empty","Empty input",{},4},
+            {"repeat","Find a repeated value",{1,4,4,4,9},4}
         };
         std::ifstream in(argv[1]);
         const std::string tmpl{std::istreambuf_iterator<char>(in),{}};
@@ -137,9 +176,16 @@ int main(int argc,char** argv){
         for(const auto& c:examples){
             const auto steps=trace(c);
             for(size_t i=0;i<steps.size();++i){
-                std::ofstream page(fs::path(argv[2])/name(c,i));
-                page << tmpl.substr(0,marker)<<render(c, examples, steps,i)<<tmpl.substr(marker+14);
-                if(!page)throw std::runtime_error("could not write a page");
+                auto write=[&](const std::string& file,const std::string& guess){
+                    std::ofstream page(fs::path(argv[2])/file);
+                    page << tmpl.substr(0,marker)<<render(c, examples, steps,i,guess)<<tmpl.substr(marker+14);
+                    if(!page)throw std::runtime_error("could not write a page");
+                };
+                write(name(c,i),"");
+                if(steps[i].event!=Frame::Empty){
+                    write(answer_name(c,i,"reveal"),"reveal");
+                    for(const auto& [key,label]:guesses) write(answer_name(c,i,key),key);
+                }
             }
         }
     }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

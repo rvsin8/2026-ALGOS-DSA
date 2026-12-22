@@ -5,7 +5,7 @@
 :root{color-scheme:light;--base:#fffdf5;--ink:#19284a;--line:#8291af;--high:#1651cb;--mark:#fff49c}
 *{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 main{max-width:66rem;margin:auto;padding:1.1rem clamp(1rem,4vw,3rem) 3rem}
-h1,h2,p,figure{margin:0}h1{font-size:clamp(2.45rem,7vw,5.5rem);line-height:1;letter-spacing:-.09em;margin:.3em 0}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(2.45rem,7vw,5.5rem);line-height:1;letter-spacing:-.09em;margin:.3em 0}
 h2{font-size:clamp(1.52rem,4vw,2.45rem);line-height:1;letter-spacing:-.055em}
 a{color:var(--high);text-underline-offset:.2rem}
 a:focus-visible,summary:focus-visible{outline:3px solid var(--high);outline-offset:3px}
@@ -30,6 +30,10 @@ figure p{font-size:1.15rem;font-weight:800;margin:.25rem 0}
 .ref{font:700 .83rem/1 ui-monospace,monospace;padding:.2rem;background:#fff}
 .stepper{margin-top:.65rem}.stepper span{color:#534d61}
 details{margin-top:1.1rem;padding-top:.3rem}summary{display:list-item;min-height:44px;padding:.55rem 0;cursor:pointer;font-weight:800}
+.predict{background:#e9efff;padding:.8rem .9rem;border-left:.28rem solid var(--high)}
+.predict ul{display:flex;flex-wrap:wrap;margin:.3rem 0;padding:0;gap:.5rem;list-style:none}
+.predict li a{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .7rem;border:1px solid var(--high);background:#fff;font-weight:700}
+.feedback{padding:.4rem 0}
 @media(max-width:620px){.tape{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body><main>
