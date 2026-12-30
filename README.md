@@ -17,3 +17,7 @@ I enjoy working through problems, understanding *why* solutions work and tighten
 
 This repo is meant to show **consistent practice, problem-solving discipline, and growth** over time.
 
+
+## Focused regression checks
+
+With Node.js 20 or newer, run `node --test tests/data-structures.test.cjs` for the JavaScript parking-lot and LRU-cache examples. Run `node JAVASCRIPT/LLD/parking_lot.js` for the parking-lot demo. The parking lot is a synchronous interview exercise, not concurrent production software. The focused suite does not establish correctness of the remaining practice solutions.

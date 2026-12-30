@@ -7,7 +7,7 @@
  * - Each parking spot should be able to accommodate a specific type of vehicle.
  * - The system should assign a parking spot to a vehicle upon entry and release it when the vehicle exits.
  * - The system should track the availability of parking spots and provide real-time information to customers.
- * - The system should handle multiple entry and exit points and support concurrent access.
+ * - Concurrent access is a design goal for a real implementation; this exercise is single-process and synchronous.
  *
  * Expected Design:
  * - ParkingLot class should follow the Singleton pattern so only one parking lot instance exists.
@@ -105,9 +105,6 @@ class ParkingSpot {
     return this.vehicle === null;
   }
 
-  getAvailableSpots() {
-    return this.spots.filter(s => s.isAvailable()).length;
-  }
 };
 
 class ParkingLevel { //review
@@ -116,7 +113,8 @@ class ParkingLevel { //review
     this.spots = spots;
   }
 
-  parkVehicle(vehicle) { //review
+  parkVehicle(vehicle) {
+    if (this.spots.some(spot => spot.vehicle?.licensePlate === vehicle.licensePlate)) return null;
     for (let spot of this.spots) {
       if (spot.park(vehicle)) return spot;
     }
@@ -151,6 +149,7 @@ class ParkingLot {
   }
 
   parkVehicle(vehicle) {
+    if (this.levels.some(level => level.spots.some(spot => spot.vehicle?.licensePlate === vehicle.licensePlate))) return null;
     for (let level of this.levels) {
       const spot = level.parkVehicle(vehicle);
       if (spot) {
@@ -181,28 +180,32 @@ class ParkingLot {
   }
 };
 
-const lot = new ParkingLot();
+module.exports = { VehicleSize, Vehicle, Car, Truck, Motorcycle, ParkingSpot, ParkingLevel, ParkingLot };
 
-const level1 = new ParkingLevel(1, [
-  new ParkingSpot(1, VehicleSize.MOTORCYCLE),
-  new ParkingSpot(2, VehicleSize.CAR),
-  new ParkingSpot(3, VehicleSize.TRUCK),
-]);
-
-const level2 = new ParkingLevel(2, [
-  new ParkingSpot(4, VehicleSize.CAR),
-  new ParkingSpot(5, VehicleSize.TRUCK),
-]);
-
-lot.addLevel(level1);
-lot.addLevel(level2);
-
-const car = new Car("ABC123");
-const bike = new Motorcycle("BIKE1");
-
-lot.parkVehicle(car);
-lot.parkVehicle(bike);
-
-console.log(lot.getAvailability());
-
-lot.unparkVehicle("ABC123");
+if (require.main === module) {
+  const lot = new ParkingLot();
+  
+  const level1 = new ParkingLevel(1, [
+    new ParkingSpot(1, VehicleSize.MOTORCYCLE),
+    new ParkingSpot(2, VehicleSize.CAR),
+    new ParkingSpot(3, VehicleSize.TRUCK),
+  ]);
+  
+  const level2 = new ParkingLevel(2, [
+    new ParkingSpot(4, VehicleSize.CAR),
+    new ParkingSpot(5, VehicleSize.TRUCK),
+  ]);
+  
+  lot.addLevel(level1);
+  lot.addLevel(level2);
+  
+  const car = new Car("ABC123");
+  const bike = new Motorcycle("BIKE1");
+  
+  lot.parkVehicle(car);
+  lot.parkVehicle(bike);
+  
+  console.log(lot.getAvailability());
+  
+  lot.unparkVehicle("ABC123");
+}
