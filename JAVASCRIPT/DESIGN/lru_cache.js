@@ -1,10 +1,12 @@
 class LRUCache {
     constructor(capacity) {
+      if (!Number.isInteger(capacity) || capacity < 0) throw new RangeError("capacity must be a nonnegative integer");
       this.capacity = capacity;
       this.map = new Map();
     }
   
     put(key, value) {
+      if (this.capacity === 0) return;
       if (this.map.has(key)) this.map.delete(key);
       if (this.map.size >= this.capacity) {
         const firstKey = this.map.keys().next().value;
@@ -22,3 +24,4 @@ class LRUCache {
     }
   };
   
+module.exports = { LRUCache };
